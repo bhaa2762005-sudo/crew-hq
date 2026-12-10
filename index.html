@@ -1115,7 +1115,7 @@
 
   window.__applyStatus = applyStatus;
   window.__hq = { scene: scene, camera: camera, orbit: orbit, ground: ground, grid: grid };
-  if (!RECORD) { var cs = document.createElement('script'); cs.src = 'city.js?v=2'; document.body.appendChild(cs); }
+  if (!RECORD) { var cs = document.createElement('script'); cs.src = 'city.js?v=3'; document.body.appendChild(cs); }
 
   // live status: initial fetch + polling (interactive mode only)
   if (!RECORD) { pollOnce(); setInterval(pollOnce, Math.max(5, POLL_S) * 1000); }
