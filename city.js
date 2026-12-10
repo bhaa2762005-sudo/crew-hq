@@ -9,12 +9,17 @@
   var R = 170; // city radius
 
   camera.near = 0.5; camera.far = 1800; camera.updateProjectionMatrix();
-  scene.fog.density = 0.0022;
+  scene.fog.density = 0.0024; scene.fog.color.set(0x070e24); scene.background = new THREE.Color(0x070e24);
+  scene.traverse(function (o) {
+    if (o.isHemisphereLight) { o.color.set(0x9cc2ff); o.groundColor.set(0x3a2316); o.intensity = 0.75; }
+    if (o.isDirectionalLight) { o.color.set(0xffc98a); o.intensity = 1.25; }
+    if (o.isAmbientLight) { o.intensity = 0.5; }
+  });
   if (H.ground) H.ground.visible = false;
   if (H.grid) H.grid.visible = false;
 
   var big = new THREE.Mesh(new THREE.CircleGeometry(900, 48),
-    new THREE.MeshStandardMaterial({ color: 0x070b16, roughness: 0.95, metalness: 0.05 }));
+    new THREE.MeshStandardMaterial({ color: 0x03060e, roughness: 1, metalness: 0 }));
   big.rotation.x = -Math.PI / 2; big.position.y = -0.62; scene.add(big);
 
   // ---- window texture ----
@@ -62,7 +67,7 @@
     var idx = [0, 1, 2, 0, 2, 3];
     for (var i = 0; i < 6; i++) { arrP.push(q[idx[i]][0], y, q[idx[i]][1]); arrC.push(c[0], c[1], c[2]); }
   }
-  var ROAD = [0.045, 0.075, 0.14], AVE = [0.07, 0.11, 0.2], LANE = [0.2, 0.62, 1.0], PARK = [0.03, 0.16, 0.1];
+  var ROAD = [0.025, 0.04, 0.085], AVE = [0.05, 0.075, 0.15], LANE = [0.25, 0.75, 1.0], PARK = [0.035, 0.24, 0.13];
   var CELL = 36, AV = [];
   for (var ai = 0; ai < 7; ai++) AV.push(ai * (Math.PI * 2 / 7) + Math.PI / 2);
 
@@ -81,7 +86,7 @@
   // avenues from the HQ platform outward
   AV.forEach(function (an) {
     seg(FP, FC, Math.cos(an) * 49, Math.sin(an) * 49, Math.cos(an) * (R + 15), Math.sin(an) * (R + 15), 10, -0.40, AVE);
-    seg(LP, LC, Math.cos(an) * 49, Math.sin(an) * 49, Math.cos(an) * (R + 15), Math.sin(an) * (R + 15), 0.5, -0.33, [0.7, 0.45, 1.0]);
+    seg(LP, LC, Math.cos(an) * 49, Math.sin(an) * 49, Math.cos(an) * (R + 15), Math.sin(an) * (R + 15), 0.5, -0.33, [1.0, 0.62, 0.25]);
   });
   // ring roads
   [58, 112].forEach(function (rr) {
@@ -89,7 +94,7 @@
     for (var i = 0; i < n; i++) {
       var a0 = i / n * Math.PI * 2, a1 = (i + 1.05) / n * Math.PI * 2;
       seg(FP, FC, Math.cos(a0) * rr, Math.sin(a0) * rr, Math.cos(a1) * rr, Math.sin(a1) * rr, rr === 58 ? 8 : 8, -0.42, AVE);
-      seg(LP, LC, Math.cos(a0) * rr, Math.sin(a0) * rr, Math.cos(a1) * rr, Math.sin(a1) * rr, 0.35, -0.34, [0.3, 0.9, 0.7]);
+      seg(LP, LC, Math.cos(a0) * rr, Math.sin(a0) * rr, Math.cos(a1) * rr, Math.sin(a1) * rr, 0.35, -0.34, [1.0, 0.75, 0.35]);
     }
   });
 
@@ -102,7 +107,7 @@
     }
     return false;
   }
-  var tints = [[1, 1, 1], [0.8, 0.92, 1], [1, 0.9, 0.8], [0.85, 1, 0.95]];
+  var tints = [[1.15, 1.15, 1.2], [0.75, 0.95, 1.3], [1.3, 1.0, 0.8], [0.9, 1.2, 1.1]];
   var nb = 0;
   for (var i = -5; i <= 5; i++) for (var j = -5; j <= 5; j++) {
     var cx = i * CELL, cz = j * CELL, r = Math.hypot(cx, cz);
@@ -122,7 +127,7 @@
       var h = br < 100 ? 7 + rnd() * 13 : 9 + rnd() * 22;
       if (br > 85 && rnd() < 0.09) h += 14 + rnd() * 22;
       h = Math.min(h, 70);
-      var tc = tints[Math.floor(rnd() * 4)], sh = 0.55 + rnd() * 0.45, col = [tc[0] * sh, tc[1] * sh, tc[2] * sh];
+      var tc = tints[Math.floor(rnd() * 4)], sh = 0.7 + rnd() * 0.55, col = [tc[0] * sh, tc[1] * sh, tc[2] * sh];
       box(bx, bz, w, d, -0.3, h, col); nb++;
       if (h > 28) { box(bx, bz, w * 0.6, d * 0.6, h, h * 1.22, col); if (h > 46) capPts.push([bx, h * 1.22 + 1.2, bz]); }
     }
@@ -134,7 +139,7 @@
   bg.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
   bg.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3));
   var bm = new THREE.Mesh(bg, new THREE.MeshStandardMaterial({
-    map: wt, emissiveMap: wt, emissive: 0xffffff, emissiveIntensity: 0.7, vertexColors: true, roughness: 0.55, metalness: 0.25
+    map: wt, emissiveMap: wt, emissive: 0xffffff, emissiveIntensity: 1.0, vertexColors: true, roughness: 0.5, metalness: 0.15
   }));
   bm.frustumCulled = false; scene.add(bm);
 
@@ -142,7 +147,7 @@
     var g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pa, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(ca, 3));
-    var m = basic ? new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.55, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
+    var m = basic ? new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.8, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
       : new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
     var mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = order; scene.add(mesh);
   }
@@ -151,7 +156,7 @@
 
   // trees
   if (treeSpots.length) {
-    var tm = new THREE.InstancedMesh(new THREE.ConeGeometry(1.3, 4.5, 6), new THREE.MeshStandardMaterial({ color: 0x0f5a3a, emissive: 0x03281a, roughness: 0.8 }), treeSpots.length);
+    var tm = new THREE.InstancedMesh(new THREE.ConeGeometry(1.3, 4.5, 6), new THREE.MeshStandardMaterial({ color: 0x178a4f, emissive: 0x06402a, roughness: 0.8 }), treeSpots.length);
     var mx = new THREE.Matrix4();
     treeSpots.forEach(function (s, n) { mx.makeScale(s[2], s[2], s[2]); mx.setPosition(s[0], 2 * s[2], s[1]); tm.setMatrixAt(n, mx); });
     tm.frustumCulled = false; scene.add(tm);
@@ -178,7 +183,7 @@
       if (Math.hypot(s.c, q) > 52) { lights.push(s.c + 4.2, 3.6, q); lights.push(q, 3.6, s.c + 4.2); }
     }
   });
-  points(lights, 0xffc878, 1.5, 0.75);
+  points(lights, 0xffb457, 2.0, 0.9);
   var caps = []; capPts.forEach(function (c) { caps.push(c[0], c[1], c[2]); });
   if (caps.length) points(caps, 0xff4444, 3.2, 0.95);
 
