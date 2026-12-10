@@ -9,17 +9,18 @@
   var R = 170; // city radius
 
   camera.near = 0.5; camera.far = 1800; camera.updateProjectionMatrix();
-  scene.fog.density = 0.0024; scene.fog.color.set(0x070e24); scene.background = new THREE.Color(0x070e24);
+  scene.fog.density = 0.0024; scene.fog.color.set(0x1a2d5c); scene.background = new THREE.Color(0x1a2d5c);
   scene.traverse(function (o) {
-    if (o.isHemisphereLight) { o.color.set(0x9cc2ff); o.groundColor.set(0x3a2316); o.intensity = 0.75; }
-    if (o.isDirectionalLight) { o.color.set(0xffc98a); o.intensity = 1.25; }
-    if (o.isAmbientLight) { o.intensity = 0.5; }
+    if (o.isHemisphereLight) { o.color.set(0xb4d2ff); o.groundColor.set(0x5a3a28); o.intensity = 1.6; }
+    if (o.isDirectionalLight) { o.color.set(0xffd9a8); o.intensity = 2.0; }
+    if (o.isAmbientLight) { o.color.set(0x6f8fd6); o.intensity = 1.1; }
   });
+  if (H.renderer) { H.renderer.toneMapping = THREE.LinearToneMapping; H.renderer.toneMappingExposure = 1.35; scene.traverse(function (o) { if (o.material) [].concat(o.material).forEach(function (m) { m.needsUpdate = true; }); }); }
   if (H.ground) H.ground.visible = false;
   if (H.grid) H.grid.visible = false;
 
   var big = new THREE.Mesh(new THREE.CircleGeometry(900, 48),
-    new THREE.MeshStandardMaterial({ color: 0x03060e, roughness: 1, metalness: 0 }));
+    new THREE.MeshStandardMaterial({ color: 0x0b1530, roughness: 1, metalness: 0 }));
   big.rotation.x = -Math.PI / 2; big.position.y = -0.62; scene.add(big);
 
   // ---- window texture ----
@@ -27,7 +28,7 @@
     var cv = document.createElement('canvas'); cv.width = cv.height = 512;
     var x = cv.getContext('2d'); x.scale(2, 2); x.fillStyle = '#0b1222'; x.fillRect(0, 0, 256, 256);
     for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
-      var lit = rnd() < 0.5;
+      var lit = rnd() < 0.62;
       x.fillStyle = lit ? (rnd() < 0.5 ? '#cfeaff' : (rnd() < 0.5 ? '#ffd98a' : '#8fd0ff')) : '#121c33';
       x.fillRect(c * 32 + 7, r * 32 + 8, 18, 16);
     }
@@ -67,7 +68,7 @@
     var idx = [0, 1, 2, 0, 2, 3];
     for (var i = 0; i < 6; i++) { arrP.push(q[idx[i]][0], y, q[idx[i]][1]); arrC.push(c[0], c[1], c[2]); }
   }
-  var ROAD = [0.025, 0.04, 0.085], AVE = [0.05, 0.075, 0.15], LANE = [0.25, 0.75, 1.0], PARK = [0.035, 0.24, 0.13];
+  var ROAD = [0.07, 0.1, 0.2], AVE = [0.11, 0.16, 0.3], LANE = [0.25, 0.75, 1.0], PARK = [0.05, 0.38, 0.2];
   var CELL = 36, AV = [];
   for (var ai = 0; ai < 7; ai++) AV.push(ai * (Math.PI * 2 / 7) + Math.PI / 2);
 
@@ -127,7 +128,7 @@
       var h = br < 100 ? 7 + rnd() * 13 : 9 + rnd() * 22;
       if (br > 85 && rnd() < 0.09) h += 14 + rnd() * 22;
       h = Math.min(h, 70);
-      var tc = tints[Math.floor(rnd() * 4)], sh = 0.7 + rnd() * 0.55, col = [tc[0] * sh, tc[1] * sh, tc[2] * sh];
+      var tc = tints[Math.floor(rnd() * 4)], sh = 0.95 + rnd() * 0.6, col = [tc[0] * sh, tc[1] * sh, tc[2] * sh];
       box(bx, bz, w, d, -0.3, h, col); nb++;
       if (h > 28) { box(bx, bz, w * 0.6, d * 0.6, h, h * 1.22, col); if (h > 46) capPts.push([bx, h * 1.22 + 1.2, bz]); }
     }
@@ -139,7 +140,7 @@
   bg.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
   bg.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3));
   var bm = new THREE.Mesh(bg, new THREE.MeshStandardMaterial({
-    map: wt, emissiveMap: wt, emissive: 0xffffff, emissiveIntensity: 1.0, vertexColors: true, roughness: 0.5, metalness: 0.15
+    map: wt, emissiveMap: wt, emissive: 0xffffff, emissiveIntensity: 1.7, vertexColors: true, roughness: 0.5, metalness: 0.1
   }));
   bm.frustumCulled = false; scene.add(bm);
 
@@ -213,16 +214,17 @@
   requestAnimationFrame(tick);
 
   // HQ beacon beam + capital label
-  var beam = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 2.6, 170, 14, 1, true),
-    new THREE.MeshBasicMaterial({ color: 0x7ee0ff, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  var beam = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 2.8, 170, 14, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0x7ee0ff, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
   beam.position.y = 27 + 85; scene.add(beam);
   (function () {
-    var cv = document.createElement('canvas'); cv.width = 2048; cv.height = 512; var x = cv.getContext('2d'); x.scale(2, 2);
+    var cv = document.createElement('canvas'); cv.width = 2048; cv.height = 640; var x = cv.getContext('2d'); x.scale(2, 2);
     x.textAlign = 'center'; x.direction = 'rtl'; x.shadowColor = '#39c6ff'; x.shadowBlur = 24; x.fillStyle = '#fff';
-    x.font = "800 130px 'Noto Kufi Arabic','Noto Sans Arabic',Tahoma,sans-serif"; x.fillText('عاصمة الطاقم', 512, 150);
+    x.font = "800 130px 'Noto Kufi Arabic','Noto Sans Arabic',Tahoma,sans-serif"; x.fillText('عاصمة الطاقم', 512, 140);
+    x.shadowBlur = 12; x.fillStyle = '#ffd98a'; x.font = "700 56px 'Noto Kufi Arabic','Noto Sans Arabic',Tahoma,sans-serif"; x.fillText('👆 المس الشعاع ← لوحة الطاقم', 512, 250);
     var t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8;
     var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false }));
-    sp.scale.set(30, 7.5, 1); sp.position.set(0, 44, 0); scene.add(sp);
+    sp.scale.set(30, 9.4, 1); sp.position.set(0, 46, 0); scene.add(sp);
   })();
 
   // ---- free camera ----
@@ -257,6 +259,33 @@
     var tg = e.target && e.target.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA') return;
     var m = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[e.key];
     if (m) { window.__hqPan(m[0], m[1]); e.preventDefault(); }
+  });
+
+
+  // ---- tap the beam ("المنقار") to open لوحة الطاقم ----
+  var tapS = null;
+  function beamHit(cx, cy) {
+    var W = window.innerWidth, Hh = window.innerHeight, v = new THREE.Vector3(), prev = null, best = 1e9;
+    for (var y = 27; y <= 200; y += 8) {
+      v.set(0, y, 0).project(camera);
+      var cur = v.z > 1 ? null : [(v.x + 1) / 2 * W, (1 - v.y) / 2 * Hh];
+      if (cur && prev) {
+        var dx = cur[0] - prev[0], dy = cur[1] - prev[1], L2 = dx * dx + dy * dy, t = L2 ? ((cx - prev[0]) * dx + (cy - prev[1]) * dy) / L2 : 0;
+        t = Math.max(0, Math.min(1, t)); best = Math.min(best, Math.hypot(prev[0] + t * dx - cx, prev[1] + t * dy - cy));
+      }
+      prev = cur;
+    }
+    return best < 44;
+  }
+  window.addEventListener('pointerdown', function (e) { if (e.target && e.target.id === 'c' && e.isPrimary) tapS = { x: e.clientX, y: e.clientY, t: performance.now() }; else tapS = null; }, true);
+  window.addEventListener('pointerup', function (e) {
+    var s0 = tapS; tapS = null; if (!s0 || !e.isPrimary) return;
+    if (Math.hypot(e.clientX - s0.x, e.clientY - s0.y) > 10 || performance.now() - s0.t > 1200) return;
+    if (H.hitMeshes && H.hitMeshes.length) {
+      var rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(e.clientX / window.innerWidth * 2 - 1, -e.clientY / window.innerHeight * 2 + 1), camera);
+      if (rc.intersectObjects(H.hitMeshes).length) return;
+    }
+    if (beamHit(e.clientX, e.clientY)) { var b = document.getElementById('ccOpen'); if (b) b.click(); }
   });
 
   // start wide enough to see the city
