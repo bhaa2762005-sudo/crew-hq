@@ -49,11 +49,11 @@
   }
   function box(cx, cz, w, d, y0, y1, c) {
     var x0 = cx - w / 2, x1 = cx + w / 2, z0 = cz - d / 2, z1 = cz + d / 2;
-    var h = y1 - y0, vs = h / 16, u0 = Math.floor(rnd() * 8) / 8;
-    side(x0, z1, x1, z1, 0, 1, y0, y1, w / 16, u0, vs, c);
-    side(x1, z0, x0, z0, 0, -1, y0, y1, w / 16, u0, vs, c);
-    side(x1, z1, x1, z0, 1, 0, y0, y1, d / 16, u0, vs, c);
-    side(x0, z0, x0, z1, -1, 0, y0, y1, d / 16, u0, vs, c);
+    var f = [0.7, 1, 1, 1.45][Math.floor(rnd() * 4)], h = y1 - y0, vs = h / 16 * f, u0 = Math.floor(rnd() * 8) / 8;
+    side(x0, z1, x1, z1, 0, 1, y0, y1, w / 16 * f, u0, vs, c);
+    side(x1, z0, x0, z0, 0, -1, y0, y1, w / 16 * f, u0, vs, c);
+    side(x1, z1, x1, z0, 1, 0, y0, y1, d / 16 * f, u0, vs, c);
+    side(x0, z0, x0, z1, -1, 0, y0, y1, d / 16 * f, u0, vs, c);
     var e = 0.01;
     vtx(x0, y1, z1, 0, 1, 0, e, e, c); vtx(x1, y1, z1, 0, 1, 0, e, e, c); vtx(x1, y1, z0, 0, 1, 0, e, e, c);
     vtx(x0, y1, z1, 0, 1, 0, e, e, c); vtx(x1, y1, z0, 0, 1, 0, e, e, c); vtx(x0, y1, z0, 0, 1, 0, e, e, c);
@@ -80,8 +80,8 @@
     var ivs = gap ? [[-half, -gap], [gap, half]] : [[-half, half]];
     streets.push({ c: c0, half: half, gap: gap });
     for (var a = 0; a < 2; a++) ivs.forEach(function (iv) {
-      if (a === 0) { seg(FP, FC, c0, iv[0], c0, iv[1], 7, -0.45, ROAD); seg(LP, LC, c0, iv[0], c0, iv[1], 0.35, -0.36, LANE); }
-      else { seg(FP, FC, iv[0], c0, iv[1], c0, 7, -0.45, ROAD); seg(LP, LC, iv[0], c0, iv[1], c0, 0.35, -0.36, LANE); }
+      if (a === 0) { seg(FP, FC, c0, iv[0], c0, iv[1], 7, -0.45, ROAD); }
+      else { seg(FP, FC, iv[0], c0, iv[1], c0, 7, -0.45, ROAD); }
     });
   }
   // avenues from the HQ platform outward
@@ -109,7 +109,7 @@
     return false;
   }
   var tints = [[1.15, 1.15, 1.2], [0.75, 0.95, 1.3], [1.3, 1.0, 0.8], [0.9, 1.2, 1.1]];
-  var nb = 0;
+  var nb = 0, blds = [];
   for (var i = -5; i <= 5; i++) for (var j = -5; j <= 5; j++) {
     var cx = i * CELL, cz = j * CELL, r = Math.hypot(cx, cz);
     if (r < 73 || r > R - 6) continue;
@@ -130,7 +130,9 @@
       h = Math.min(h, 70);
       var tc = tints[Math.floor(rnd() * 4)], sh = 0.95 + rnd() * 0.6, col = [tc[0] * sh, tc[1] * sh, tc[2] * sh];
       box(bx, bz, w, d, -0.3, h, col); nb++;
-      if (h > 28) { box(bx, bz, w * 0.6, d * 0.6, h, h * 1.22, col); if (h > 46) capPts.push([bx, h * 1.22 + 1.2, bz]); }
+      var topY = h, tW = w, tD = d;
+      if (h > 28) { box(bx, bz, w * 0.6, d * 0.6, h, h * 1.22, col); topY = h * 1.22; tW = w * 0.6; tD = d * 0.6; if (h > 46) capPts.push([bx, h * 1.22 + 1.2, bz]); }
+      blds.push([bx, bz, w, d, h, topY, tW, tD, br]);
     }
   }
 
@@ -294,5 +296,7 @@
   if (h1) h1.textContent = 'عاصمة الطاقم';
   if (p1) p1.textContent = 'مقر الطاقم في قلب العاصمة — يعمل على مدار الساعة';
   if (hint) hint.textContent = 'اسحب للتدوير • بإصبعين: قرّب وحرّك • عجلة الفأرة للتقريب • زر الفأرة الأيمن للتحريك';
+  window.__city = { blds: blds, streets: streets, R: R, CELL: CELL, AV: AV, dt: dt, rnd: rnd, lights: lights, carPts: carPts, beam: beam, capPts: capPts };
+  var ds = document.createElement('script'); ds.src = 'detail.js?v=1'; document.body.appendChild(ds);
   window.__cityStats = { buildings: nb, verts: P.length / 3 };
 })();
