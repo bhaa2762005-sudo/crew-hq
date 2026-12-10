@@ -24,15 +24,15 @@
 
   // ---- window texture ----
   function winTex() {
-    var cv = document.createElement('canvas'); cv.width = cv.height = 256;
-    var x = cv.getContext('2d'); x.fillStyle = '#0b1222'; x.fillRect(0, 0, 256, 256);
+    var cv = document.createElement('canvas'); cv.width = cv.height = 512;
+    var x = cv.getContext('2d'); x.scale(2, 2); x.fillStyle = '#0b1222'; x.fillRect(0, 0, 256, 256);
     for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
       var lit = rnd() < 0.5;
       x.fillStyle = lit ? (rnd() < 0.5 ? '#cfeaff' : (rnd() < 0.5 ? '#ffd98a' : '#8fd0ff')) : '#121c33';
       x.fillRect(c * 32 + 7, r * 32 + 8, 18, 16);
     }
     var t = new THREE.CanvasTexture(cv);
-    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; t.anisotropy = 2;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; t.anisotropy = 16;
     return t;
   }
   var wt = winTex();
@@ -217,10 +217,10 @@
     new THREE.MeshBasicMaterial({ color: 0x7ee0ff, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
   beam.position.y = 27 + 85; scene.add(beam);
   (function () {
-    var cv = document.createElement('canvas'); cv.width = 1024; cv.height = 256; var x = cv.getContext('2d');
-    x.textAlign = 'center'; x.direction = 'rtl'; x.shadowColor = '#39c6ff'; x.shadowBlur = 30; x.fillStyle = '#fff';
+    var cv = document.createElement('canvas'); cv.width = 2048; cv.height = 512; var x = cv.getContext('2d'); x.scale(2, 2);
+    x.textAlign = 'center'; x.direction = 'rtl'; x.shadowColor = '#39c6ff'; x.shadowBlur = 24; x.fillStyle = '#fff';
     x.font = "800 130px 'Noto Kufi Arabic','Noto Sans Arabic',Tahoma,sans-serif"; x.fillText('عاصمة الطاقم', 512, 150);
-    var t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding;
+    var t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8;
     var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false }));
     sp.scale.set(30, 7.5, 1); sp.position.set(0, 44, 0); scene.add(sp);
   })();
